@@ -1,8 +1,8 @@
 -module(clock).
--export([start/1, get/1, init/1, ticker/3]).
+-export([start/1, get/1]).
 
 start(Interval) ->
-    spawn(clock, init, [Interval]).
+    spawn(fun() -> init(Interval) end).
 
 get(ClockPid) ->
     ClockPid ! {get, self()},
@@ -13,7 +13,7 @@ get(ClockPid) ->
 init(Interval) ->
     TickRef = make_ref(),
     ClockPid = self(),
-    TickerPid = spawn(clock, ticker, [ClockPid, Interval, TickRef]),
+    TickerPid = spawn(fun() -> ticker(ClockPid, Interval, TickRef) end),
     loop(0, false, true, TickerPid, TickRef).
 
 loop(Value, Paused, Trace, TickerPid, TickRef) ->
@@ -69,3 +69,15 @@ trace_tick(false, _) ->
 % the timeout, so frequent messages can delay the clock's ticks.
 % The clock gives its ticker a unique reference and accepts only tick messages
 % containing that reference; tick messages with a different reference are ignored.
+%
+% Usage in the Erlang shell:
+% 1> c(clock).
+% 2> Clock = clock:start(100). % Start a clock with 100 ms per tick.
+% 3> clock:get(Clock).         % Ask for the current tick value.
+% 4> Clock ! pause.            % Stop the value from increasing.
+% 5> Clock ! {set, 10}.       % Set the value while paused.
+% 6> clock:get(Clock).         % Returns 10.
+% 7> Clock ! resume.           % Continue increasing from 10.
+% 8> Clock ! {trace, false}.  % Turn off tick logging.
+% 9> Clock ! {trace, true}.   % Turn tick logging back on.
+% 10> Clock ! stop.            % Stop the clock and its ticker process.

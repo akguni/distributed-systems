@@ -1,8 +1,8 @@
 -module(timer).
--export([start/3, cancel/1, loop/3]).
+-export([start/3, cancel/1]).
 
 start(TickInterval, Span, Function) ->
-    spawn(timer, loop, [TickInterval, Span, Function]).
+    spawn(fun() -> loop, [TickInterval, Span, Function] end).
 
 cancel(TimerPid) ->
     TimerPid ! cancel.
