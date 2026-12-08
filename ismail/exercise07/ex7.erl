@@ -4,8 +4,14 @@
 -export([maxitem/1]).
 -export([diff/3]).
 
-convert(A, inch) -> {cm, A * cm_per_inch()};
-convert(A, cm) -> {inch, A / cm_per_inch()}.
+convert(X, Unit) ->
+   case {X, Unit} of
+     {_, cm} -> {cm, X / cm_per_inch()};
+     {_, inch} -> {inch, X * cm_per_inch()}
+ end.
+
+% convert(A, inch) -> {cm, A * cm_per_inch()};
+% convert(A, cm) -> {inch, A / cm_per_inch()}.
 
 cm_per_inch() -> 2.54.
 
